@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  MARKETING
+  ADVISOR
+}
+
+enum Phase {
+  DRAFT
+  PLANNING
+  REVIEW
+  LAUNCHED
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String
+  role      Role
+  campaigns Campaign[]
+  logs      AuditLog[]
+  plans     Campaign[] @relation("plans")
+  launches  Campaign[] @relation("launches")
+  approvals Asset[]
+}
+
+model Campaign {
+  id               String           @id @default(cuid())
+  createdBy        String
+  creator          User             @relation(fields: [createdBy], references: [id])
+  eventType        String
+  program          String
+  title            String
+  startsAt         DateTime
+  timezone         String
+  audience         String
+  registrationGoal Int
+  paidBudgetCents  Int
+  phase            Phase            @default(DRAFT)
+  revision         Int              @default(0)
+  planApprovedBy   String?
+  planner          User?            @relation("plans", fields: [planApprovedBy], references: [id])
+  planApprovedAt   DateTime?
+  launchedBy       String?
+  launcher         User?            @relation("launches", fields: [launchedBy], references: [id])
+  launchedAt       DateTime?
+  launchSnapshot   Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  recommendations  Recommendation[]
+  assets           Asset[]
+  logs             AuditLog[]
+}
+
+model Recommendation {
+  id          String   @id @default(cuid())
+  campaignId  String
+  campaign    Campaign @relation(fields: [campaignId], references: [id])
+  channel     String
+  rank        Int
+  audience    String
+  reason      String
+  budgetCents Int
+  cprCents    Int
+  selected    Boolean  @default(true)
+
+  @@unique([campaignId, channel])
+}
+
+model Asset {
+  id              String    @id @default(cuid())
+  campaignId      String
+  campaign        Campaign  @relation(fields: [campaignId], references: [id])
+  slot            String
+  kind            String
+  content         Json
+  variantIndex    Int       @default(0)
+  version         Int       @default(1)
+  approvedVersion Int?
+  approvedBy      String?
+  approver        User?     @relation(fields: [approvedBy], references: [id])
+  approvedAt      DateTime?
+
+  @@unique([campaignId, slot])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id])
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id])
+  action     String
+  entityId   String
+  timestamp  DateTime @default(now())
+  metadata   Json
+
+  @@index([campaignId, timestamp])
+}
