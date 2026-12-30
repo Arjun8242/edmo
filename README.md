@@ -1,6 +1,6 @@
 # EDMO 360 · Connected University
 
-A fictional university marketing team can plan an event, allocate paid spend, review creative and confirm a **simulated launch**. No ads, email, student data collection or external model calls are involved. The application runs locally with PostgreSQL. No hosted release has been published.
+A fictional university marketing team can plan an event, allocate paid spend, review creative and confirm a **simulated launch**. No ads, email, student data collection or external model calls are involved. [Open the live demo](https://edmo-360-arjun.onrender.com) · [GitHub repository](https://github.com/Arjun8242/edmo). The public demo uses a shared database. Anyone can choose Marketing. Use fictional information only.
 
 ## Run locally
 
@@ -77,10 +77,11 @@ Drafts can be saved with policy issues. Checks count NFC-normalized Unicode code
 
 The 36 automated tests cover domain rules and real handler calls against PostgreSQL, including brief compliance and reset lifecycle, proxy-aware origin checks, logout, stale revisions during async generation, cross-campaign access, rollback, missing slots, no-op save idempotency, approval invalidation and duplicate launches. Tests create fictional records and do not reset the database. The Chrome walkthrough creates a sample campaign in the running app. Use a disposable local instance for it.
 
-The production Chrome walkthrough verified desktop planning, mobile-width editing and review, consent and length feedback, cancellation, reload and Advisor denial. These checks were automated. No manual accessibility audit or hosted smoke test was performed.
+The production Chrome walkthrough verified desktop planning, mobile-width editing and review, consent and length feedback, cancellation, reload and Advisor denial. These checks were automated. The same Chrome walkthrough passed against the hosted Render service with Neon PostgreSQL. No manual accessibility audit was performed.
 
 ## Delivery and authorship
 
 The supplied planning documents guided the implementation. OpenAI Codex wrote and refactored the application, tests and documentation and ran the local checks. The provenance of the supplied planning text was not independently verified. The application uses deterministic templates. Optional chat and external AI generation are omitted.
 
-See [milestone evidence](docs/PLAN.md), [API contracts](docs/CONTRACTS.md) and [evaluation cases](docs/EVALS.md). Publishing and deployment require separate authorization.
+See [milestone evidence](docs/PLAN.md), [API contracts](docs/CONTRACTS.md) and [evaluation cases](docs/EVALS.md). Render runs the application from commit 9136654 with automatic deployments disabled. The build installs dependencies, generates Prisma Client, builds Next.js, applies migrations and upserts the two demo users. The production service uses a separate Neon database and server-only session secret.
+
